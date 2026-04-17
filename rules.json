@@ -1,0 +1,32 @@
+{
+  "version": "1.1.0",
+  "description": "BGP Scanner — severity thresholds and check definitions (WHOIS-only, no 3rd-party APIs)",
+
+  "data_sources": {
+    "ip_to_asn":      "whois.cymru.com:43  (Team Cymru — standard whois RFC 3912)",
+    "irr_route_objs": "whois.radb.net:43   (RADB — mirrors RIPE, ARIN, APNIC)",
+    "ris_routing":    "riswhois.ripe.net:43 (RIPE RIS — 20+ global vantage points)",
+    "bgp_paths":      "route-views.routeviews.org:43 (RouteViews looking glass)",
+    "rir_whois":      "whois.ripe.net / whois.arin.net / whois.apnic.net / whois.afrinic.net",
+    "rpki_optional":  "rpki-client (system tool, optional — install via OS package manager)"
+  },
+
+  "severity_levels": {
+    "CRITICAL": { "score_range": [9.0, 10.0], "description": "Active hijack confirmed or imminent.", "color": "#ff4d4d" },
+    "HIGH":     { "score_range": [7.0, 8.9],  "description": "No RPKI/IRR protection or strong misconfiguration.", "color": "#ff8c42" },
+    "MEDIUM":   { "score_range": [4.0, 6.9],  "description": "Suspicious patterns or policy violations.", "color": "#f5c842" },
+    "LOW":      { "score_range": [1.0, 3.9],  "description": "Best practice violations or IRR inconsistencies.", "color": "#4da6ff" },
+    "INFO":     { "score_range": [0.0, 0.9],  "description": "Informational — no actionable issue.", "color": "#7ec8a0" }
+  },
+
+  "modules": {
+    "rpki":    { "enabled": true, "data_source": "whois.radb.net:43 + rpki-client (optional)",                          "checks": ["roa_exists_via_irr", "origin_matches_irr", "rpki_client_validation"] },
+    "bogon":   { "enabled": true, "data_source": "local RFC tables (no network calls)",                                  "checks": ["rfc1918_private", "loopback", "link_local", "documentation_range", "multicast", "reserved"] },
+    "origin":  { "enabled": true, "data_source": "riswhois.ripe.net:43 + whois.radb.net:43",                            "checks": ["irr_route_object_exists", "asn_matches_irr", "asn_matches_ris_observed"] },
+    "hijack":  { "enabled": true, "data_source": "riswhois.ripe.net:43 + route-views.routeviews.org:43",                "checks": ["moas_conflict", "subprefix_hijack"] },
+    "history": { "enabled": true, "data_source": "riswhois.ripe.net:43 + route-views.routeviews.org:43 + radb:43",      "checks": ["vantage_point_agreement", "irr_vs_observed_consistency", "expected_asn_visibility"],
+                 "note": "Full time-series BGP history: consult https://stat.ripe.net or BGPlay manually" },
+    "aspath":  { "enabled": true, "data_source": "route-views.routeviews.org:43 + riswhois.ripe.net:43",                "checks": ["path_length", "private_asn_leak", "reserved_asn", "excessive_prepending"],
+                 "thresholds": { "suspicious_path_length": 8, "max_prepend_count": 3 } }
+  }
+}

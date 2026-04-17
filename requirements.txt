@@ -1,0 +1,23 @@
+# BGP Vulnerability Scanner — Python dependencies
+#
+# This tool uses ONLY Python standard library modules.
+# No third-party REST API clients or commercial BGP aggregators are used.
+# All BGP/routing data is fetched via standard WHOIS protocol (RFC 3912).
+#
+# Standard library modules used (no install needed):
+#   socket, subprocess, ipaddress, re, json, datetime, argparse
+#
+# Minimum Python version: 3.10
+#   (uses X | Y union syntax and lowercase list[x] / dict[x] type hints)
+#
+# Optional system tools (install via OS package manager, NOT pip):
+#   whois      — system whois client (fallback for some queries)
+#              Ubuntu/Debian: sudo apt install whois
+#              macOS:         brew install whois
+#
+#   rpki-client — authoritative local RPKI validator (improves rpki module accuracy)
+#              Ubuntu/Debian: sudo apt install rpki-client
+#              OpenBSD:       built-in
+#              FreeBSD:       pkg install rpki-client
+#
+# No pip packages are required to run this tool.
