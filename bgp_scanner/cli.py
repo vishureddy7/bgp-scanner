@@ -88,7 +88,7 @@ Examples:
         type=int,
         default=10,
         metavar="SECONDS",
-        help="HTTP request timeout in seconds (default: 10)",
+        help="WHOIS socket timeout in seconds (default: 10)",
     )
 
     args = parser.parse_args()

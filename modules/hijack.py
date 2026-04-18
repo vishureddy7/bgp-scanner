@@ -242,9 +242,11 @@ class HijackModule(BaseModule):
             if not stripped or stripped.startswith("%"):
                 continue
 
-            # Lines like: "BGP routing table entry for 8.8.8.0/24"
+            # Lines like: "BGP routing table entry for 8.8.8.0/24, version 99"
             if "BGP routing table entry for" in stripped:
-                part = stripped.split("for")[-1].strip().rstrip(",")
+                part = stripped.split("for")[-1].strip()
+                # Strip trailing ", version N" or any non-CIDR suffix
+                part = part.split(",")[0].strip()
                 try:
                     _ip.ip_network(part, strict=False)
                     current_prefix = part

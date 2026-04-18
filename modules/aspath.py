@@ -108,32 +108,32 @@ class ASPathModule(BaseModule):
         """
         Parse AS paths from RouteViews IOS-style looking glass output.
 
-        RouteViews returns multi-line BGP table entries. AS paths appear as
-        indented lines of space-separated integers after "Paths:" or just
-        as sequences of digits in path entries.
+        RouteViews returns entries like:
+          BGP routing table entry for 8.8.8.0/24, version 99
+             3356 15169 15169
+        AS path lines are indented sequences of space-separated integers
+        that follow a 'BGP routing table entry for' header line.
         """
-        paths     = []
-        in_paths  = False
+        paths    = []
+        in_entry = False
 
         for line in raw.splitlines():
             stripped = line.strip()
             if not stripped or stripped.startswith("%"):
                 continue
 
-            if "Paths:" in stripped:
-                in_paths = True
+            if "BGP routing table entry for" in stripped:
+                in_entry = True
                 continue
 
-            if in_paths:
-                # AS path lines: sequences of space-separated integers
+            if in_entry:
                 tokens = stripped.split()
                 if tokens and all(t.isdigit() for t in tokens):
                     path = [int(t) for t in tokens]
                     if path:
                         paths.append(path)
                 elif stripped and not stripped[0].isdigit():
-                    # Non-digit line resets context
-                    in_paths = False
+                    in_entry = False
 
         return paths
 

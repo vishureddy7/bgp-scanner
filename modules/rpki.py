@@ -278,7 +278,7 @@ class RPKIModule(BaseModule):
             return "not-found"
 
         for roa in roas:
-            roa_asn     = roa.get("asn", "").lstrip("AS")
+            roa_asn     = str(roa.get("asn", "")).lstrip("AS")
             roa_prefix  = roa.get("prefix", "")
             roa_max_len = roa.get("maxLength", 0)
             try:
